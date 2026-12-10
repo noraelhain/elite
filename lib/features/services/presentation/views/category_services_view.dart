@@ -125,7 +125,7 @@ class _CategoryServicesContentState extends State<_CategoryServicesContent> {
         automaticallyImplyLeading: false,
         titleSpacing: 18.w,
         title: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: MainAxisSize.max,
           children: [
             InkWell(
               borderRadius: BorderRadius.circular(20.r),
@@ -139,7 +139,7 @@ class _CategoryServicesContentState extends State<_CategoryServicesContent> {
                 ),
               ),
             ),
-            SizedBox(width: 8.w),
+            SizedBox(width: 20.w),
             Text(
               title,
               style:AppStyles.styleMedium16(context).copyWith(

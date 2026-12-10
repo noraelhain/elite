@@ -149,7 +149,7 @@ class _IntroViewState extends State<IntroView> {
                             textAlign: TextAlign.center,
                           ),
                         ),
-                        SizedBox(height: 100.h),
+                        SizedBox(height: 50.h),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(

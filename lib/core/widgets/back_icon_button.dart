@@ -1,7 +1,6 @@
 import 'package:elite/core/constants/app_colors.dart';
 import 'package:elite/core/functions/is_arabic.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 class BackIconButton extends StatelessWidget {
@@ -19,7 +18,7 @@ class BackIconButton extends StatelessWidget {
       },
       color: iconColor ?? AppColors.primaryColor,
       icon: Icon(
-        isArabic(context)?  Icons.arrow_back_ios : FontAwesomeIcons.arrowLeft,
+        isArabic(context)?  Icons.arrow_back_ios : Icons.arrow_forward_ios,
         size: 24,
       ),
     );
