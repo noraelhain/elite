@@ -12,7 +12,7 @@ class DioConsumer extends ApiConsumer {
     dio.interceptors.add(
       PrettyDioLogger(
         filter: (options, args) =>
-        !RegExp(r'/(login|register)$').hasMatch(options.path),
+        !RegExp(r'/(login|register|logout)$').hasMatch(options.path),
         requestHeader: true,
         requestBody: true,
         responseHeader: true,

@@ -7,11 +7,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/databases/cache/user_data_manager.dart';
 import '../../../../core/functions/fixed_snack_bar.dart';
 import '../../../../core/functions/is_arabic.dart';
 import '../../../../core/routes/app_router.dart';
-import '../../../../core/services/service_locator.dart';
 import '../manager/logout_cubit/logout_cubit.dart';
 import '../manager/logout_cubit/logout_state.dart';
 
@@ -20,7 +18,6 @@ class LogoutDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final UserDataManager userDataManager = getIt<UserDataManager>();
     return BlocConsumer<LogoutCubit, LogoutState>(
       listener: (context, state) {
         if (state is LogoutSuccessState) {
@@ -34,7 +31,6 @@ class LogoutDialog extends StatelessWidget {
             icon: Icons.check_circle_outline,
             boxColor: Colors.green,
           );
-          userDataManager.clearAllUserData();
         } else if (state is LogoutFailureState) {
           GoRouter.of(context).pop();
           fixedSnackBar(

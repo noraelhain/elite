@@ -1,4 +1,4 @@
-
+import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../../core/constants/app_strings.dart';
@@ -10,6 +10,7 @@ import '../../../../../core/databases/cache/secure_storage_helper.dart';
 import '../../../../../core/databases/cache/user_data_manager.dart';
 import '../../../../../core/state_management/network_connection_cubit/network_connection_cubit.dart';
 import 'logout_repo.dart';
+import 'logout_response.dart';
 
 class LogoutRepoImpl implements LogoutRepo {
   final DioConsumer dioConsumer;
@@ -17,65 +18,64 @@ class LogoutRepoImpl implements LogoutRepo {
   final NetworkConnectionCubit networkCubit;
   final UserDataManager userDataManager;
 
-  LogoutRepoImpl(
-      {required this.dioConsumer,
-        required this.secureStorageHelper,
-        required this.networkCubit,
-        required this.userDataManager});
+  LogoutRepoImpl({
+    required this.dioConsumer,
+    required this.secureStorageHelper,
+    required this.networkCubit,
+    required this.userDataManager,
+  });
 
   @override
   Future<BasicModel> logout() async {
-    final isConnected = await networkCubit.networkInfo.isConnected;
-    if (!isConnected) {
-      return BasicModel(
-        payload: null,
-        status: false,
-        message: LocalizedText(
-          ar: AppStrings.noInternetConnection.tr(),
-          en: AppStrings.noInternetConnection.tr(),
-        ),
-      );
-    }
-
-    final token = await secureStorageHelper.getToken();
-
+    BasicModel failure(String message) => BasicModel(
+      status: false,
+      message: LocalizedText(ar: message, en: message),
+    );
 
     try {
-      final response = await dioConsumer.post(
-        EndPoints.logout,
-        headers: {
-          Params.authorization: "${Params.bearer} $token",
-        },
-      );
-
-      if (response is Map<String, dynamic>) {
-        final model = BasicModel.fromJson(response);
-        if (model.status == true) {
-          await secureStorageHelper.deleteToken();
-          userDataManager.clearAllUserData();
-          return model;
-        } else {
-          return model;
+      final token = (await secureStorageHelper.getToken())?.trim();
+      if (token != null && token.isNotEmpty) {
+        if (!await networkCubit.networkInfo.isConnected) {
+          return failure(AppStrings.noInternetConnection.tr());
         }
-      } else {
-        return BasicModel(
-          payload: null,
-          status: false,
-          message: LocalizedText(
-            ar: AppStrings.serverConnectionFailed.tr(),
-            en: AppStrings.serverConnectionFailed.tr(),
+        // Keep the status code, including 401, instead of just the body.
+        final response = await dioConsumer.dio.post<dynamic>(
+          EndPoints.logout,
+          options: Options(
+            headers: {
+              ...dioConsumer.defaultHeaders,
+              Params.authorization: "${Params.bearer} $token",
+            },
+            followRedirects: false,
+            validateStatus: (code) =>
+                code != null && ((code >= 200 && code < 300) || code == 401),
           ),
         );
+        if (!sessionEnded(response.statusCode, response.data)) {
+          final body = response.data;
+          if (body is Map && body['message'] is Map<String, dynamic>) {
+            return BasicModel(
+              status: false,
+              message: LocalizedText.fromJson(body['message']),
+            );
+          }
+          return failure(AppStrings.serverConnectionFailed.tr());
+        }
       }
-    } catch (e) {
+
+      await secureStorageHelper.deleteToken();
+      await userDataManager.clearAllUserData();
       return BasicModel(
-        payload: null,
-        status: false,
+        status: true,
         message: LocalizedText(
-          ar: AppStrings.unexpectedError.tr(),
-          en: AppStrings.unexpectedError.tr(),
+          ar: 'تم تسجيل الخروج بنجاح',
+          en: 'Signed out successfully',
         ),
       );
+    } on DioException {
+      return failure(AppStrings.serverConnectionFailed.tr());
+    } catch (_) {
+      return failure(AppStrings.unexpectedError.tr());
     }
   }
 }
