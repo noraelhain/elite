@@ -11,7 +11,7 @@ String offerCategoryName(OfferItem item, bool isAr) {
   if (category == null) return '';
   final name = isAr ? category.name.ar : category.name.en;
   if (name.trim().isNotEmpty) return name;
-  final main = category.subcategory?.maincategory;
+  final main = category.maincategory;
   if (main == null) return '';
   return isAr ? main.name.ar : main.name.en;
 }

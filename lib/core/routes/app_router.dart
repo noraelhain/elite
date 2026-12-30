@@ -31,7 +31,6 @@ import '../../features/register/presentation/manager/register_cubit.dart';
 import '../../features/settings/views/terms_and_conditions_view.dart';
 
 import '../../features/app_info/presentation/views/help_and_support_view.dart';
-import '../../features/sub_category/presentation/views/sub_category_services_view.dart';
 import '../services/service_locator.dart';
 
 abstract class AppRouter {
@@ -45,7 +44,6 @@ abstract class AppRouter {
   static const registerView = '/registerView';
   static const homePage = '/homePage';
   static const categoryDetailsView = '/categoryDetailsView';
-  static const subCategoryServicesView = '/subCategoryServicesView';
   static const categoryCatalogView = '/categoryCatalogView';
   static const updateProfileView = '/updateProfileView';
   static const helpAndSupportView = '/helpAndSupportView';
@@ -148,29 +146,6 @@ abstract class AppRouter {
         },
       ),
       GoRoute(
-        path: subCategoryServicesView,
-        builder: (context, state) {
-          final extras = state.extra as Map<String, dynamic>;
-          final int subCategoryId = extras['subCategoryId'] as int;
-          final String subCategoryArName =
-          extras['subCategoryArName'] as String;
-          final String subCategoryEnName =
-          extras['subCategoryEnName'] as String;
-          final String? mainCategoryArName =
-          extras['mainCategoryArName'] as String?;
-          final String? mainCategoryEnName =
-          extras['mainCategoryEnName'] as String?;
-          return SubCategoryServicesView(
-            subCategoryId: subCategoryId,
-            subCategoryArName: subCategoryArName,
-            subCategoryEnName: subCategoryEnName,
-            mainCategoryArName: mainCategoryArName,
-            mainCategoryEnName: mainCategoryEnName,
-          );
-        },
-      ),
-
-      GoRoute(
         path: categoryCatalogView,
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>;
@@ -178,8 +153,6 @@ abstract class AppRouter {
             categoryId: extra['categoryId'] as int,
             arName: extra['arName'] as String,
             enName: extra['enName'] as String,
-            parentArName: extra['parentArName'] as String?,
-            parentEnName: extra['parentEnName'] as String?,
             mainArName: extra['mainArName'] as String?,
             mainEnName: extra['mainEnName'] as String?,
           );

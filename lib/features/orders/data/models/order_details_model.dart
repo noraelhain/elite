@@ -71,14 +71,12 @@ class OrderDetailsLine {
   factory OrderDetailsLine.fromJson(Map<String, dynamic> json) {
     final item = orderMap(json['item']);
     final category = orderMap(item['category']);
-    final subcategory = orderMap(category['subcategory']);
-    final main = orderMap(subcategory['maincategory']);
+    final main = orderMap(category['maincategory']);
     return OrderDetailsLine(
       name: orderMap(item['name']),
       description: orderMap(item['description']),
       categories: [
         orderMap(main['name']),
-        orderMap(subcategory['name']),
         orderMap(category['name']),
       ],
       quantity: int.tryParse('${json['quantity']}'),

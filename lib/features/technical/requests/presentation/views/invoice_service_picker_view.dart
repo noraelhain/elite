@@ -9,7 +9,6 @@ import 'package:elite/features/category_catalog/data/models/catalog_model.dart';
 import 'package:elite/features/category_catalog/data/repos/catalog_repo.dart';
 import 'package:elite/features/home/data/repos/categories_repo/categories_repo.dart';
 import 'package:elite/features/services/data/repos/category_services_repo_impl.dart';
-import 'package:elite/features/sub_category/data/repos/sub_category_repo_impl.dart';
 
 class InvoiceServicePickerView extends StatefulWidget {
   final int level;
@@ -60,16 +59,6 @@ class _InvoiceServicePickerViewState extends State<InvoiceServicePickerView> {
           networkCubit: getIt<NetworkConnectionCubit>(),
           secureStorageHelper: getIt<SecureStorageHelper>(),
         ).getCategoryServices(categoryId: widget.parentId!, page: next);
-        result.fold((f) => failure = f.errMessage, (m) {
-          last = m.meta?.lastPage ?? 1;
-          entries.addAll(m.data.map((e) => (e.id, e.name.ar, e.name.en, null)));
-        });
-      } else if (widget.level == 2) {
-        final result = await SubCategoryRepoImpl(
-          dioConsumer: getIt<DioConsumer>(),
-          networkCubit: getIt<NetworkConnectionCubit>(),
-          secureStorageHelper: getIt<SecureStorageHelper>(),
-        ).getSubCategories(subCategoryId: widget.parentId!, page: next);
         result.fold((f) => failure = f.errMessage, (m) {
           last = m.meta?.lastPage ?? 1;
           entries.addAll(m.data.map((e) => (e.id, e.name.ar, e.name.en, null)));

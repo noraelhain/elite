@@ -44,7 +44,7 @@ class CatalogRepoImpl implements CatalogRepo {
         },
       );
       if (response is Map<String, dynamic> &&
-          response['status'] == true &&
+          (!response.containsKey('status') || response['status'] == true) &&
           response['data'] is List) {
         return Right(CatalogPage.fromJson(response, isProduct: isProduct));
       }
