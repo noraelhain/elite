@@ -269,12 +269,12 @@ class _TechnicalInvoiceViewState extends State<TechnicalInvoiceView> {
     builder: (context, state) => PopScope(
       canPop: !state.loading,
       child: AccountScaffold(
-        title: accountText(context, 'إنشاء الفاتورة', 'Create invoice'),
+        title: accountText(context, 'طلب دفعة', 'Request payment'),
         bottomBar: AccountSaveBar(
           label: accountText(
             context,
-            'إرسال الفاتورة للعميل · ${money(total)}',
-            'Send invoice · ${money(total)}',
+            'إرسال طلب الدفع · ${money(total)}',
+            'Request payment · ${money(total)}',
           ),
           loading: state.loading,
           onPressed: picking ? null : send,

@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:elite/core/constants/app_colors.dart';
 import 'package:elite/core/services/service_locator.dart';
 import 'package:elite/features/account/presentation/widgets/account_ui.dart';
+
 import '../../data/models/technical_request_history.dart';
 import '../../data/repos/assigned_requests_repo.dart';
 import '../manager/assigned_requests/assigned_requests_cubit.dart';
@@ -49,12 +50,16 @@ class _TechnicalRequestsViewState extends State<TechnicalRequestsView> {
   Future<void> open(TechnicalHistoryEntry entry) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => entry.started || entry.unpaid
+        builder: (_) => !entry.suspended && (entry.started || entry.unpaid)
             ? TechnicalWorkInProgressView(
-          request: entry.request,
-          awaitingPayment: entry.unpaid,
-        )
-            : AssignedRequestDetailsView(request: entry.request),
+                request: entry.request,
+                awaitingPayment: entry.unpaid,
+              )
+            : AssignedRequestDetailsView(
+                request: entry.request,
+                suspended: entry.suspended,
+                canStart: entry.canStart,
+              ),
       ),
     );
     if (mounted) {
@@ -84,6 +89,11 @@ class _TechnicalRequestsViewState extends State<TechnicalRequestsView> {
       context,
       'الطلبات المستلمة',
       'Received requests',
+    ),
+    TechnicalRequestSource.suspended => accountText(
+      context,
+      'الطلبات المعلقة',
+      'Suspended requests',
     ),
     TechnicalRequestSource.started => accountText(
       context,
@@ -173,7 +183,7 @@ class _TechnicalRequestsViewState extends State<TechnicalRequestsView> {
                     if (state.pages.isEmpty && state.loading.isNotEmpty)
                       ...List.generate(
                         3,
-                            (_) => Container(
+                        (_) => Container(
                           height: 135.h,
                           margin: EdgeInsets.only(bottom: 12.h),
                           decoration: BoxDecoration(
@@ -202,7 +212,7 @@ class _TechnicalRequestsViewState extends State<TechnicalRequestsView> {
                         ),
                       ),
                       ...group.value.map(
-                            (entry) => TechnicalHistoryCard(
+                        (entry) => TechnicalHistoryCard(
                           entry: entry,
                           onDetails: () => open(entry),
                         ),

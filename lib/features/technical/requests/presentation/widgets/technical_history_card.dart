@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:elite/core/constants/app_colors.dart';
 import 'package:elite/core/functions/is_arabic.dart';
 import 'package:elite/features/account/presentation/widgets/account_ui.dart';
+
 import '../../data/models/technical_request_history.dart';
 
 class TechnicalHistoryCard extends StatelessWidget {
@@ -16,8 +17,10 @@ class TechnicalHistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final request = entry.request;
-    final status = request.statusLabel.trim().isNotEmpty
-        ? request.statusValue
+    final status = entry.suspended
+        ? accountText(context, 'معلق', 'Suspended')
+        : request.statusLabel.trim().isNotEmpty
+        ? request.statusLabel
         : entry.unpaid
         ? accountText(context, 'مكتملة غير مدفوعة الأجر', 'Completed, unpaid')
         : entry.started
@@ -96,18 +99,23 @@ class TechnicalHistoryCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (!entry.canceled &&
-                    entry.tab != TechnicalRequestTab.completed ||
-                    entry.unpaid)
+                if (entry.canStart ||
+                    entry.started ||
+                    entry.unpaid ||
+                    entry.suspended)
                   TextButton(
                     onPressed: onDetails,
                     child: Text(
                       accountText(
                         context,
-                        entry.started || entry.unpaid
+                        entry.suspended
+                            ? 'استئناف'
+                            : entry.started || entry.unpaid
                             ? 'كمّل الطلب'
                             : 'ابدأ العمل',
-                        entry.started || entry.unpaid
+                        entry.suspended
+                            ? 'Resume'
+                            : entry.started || entry.unpaid
                             ? 'Continue request'
                             : 'Start job',
                       ),

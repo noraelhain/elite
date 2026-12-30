@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
+
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/retry_widget.dart';
 import '../../../../account/presentation/widgets/account_ui.dart';
@@ -39,8 +40,8 @@ class AssignedRequestsContent extends StatelessWidget {
 
   @override
   Widget build(
-      BuildContext context,
-      ) => BlocBuilder<AssignedRequestsCubit, AssignedRequestsState>(
+    BuildContext context,
+  ) => BlocBuilder<AssignedRequestsCubit, AssignedRequestsState>(
     bloc: cubit,
     builder: (context, state) {
       if (state is AssignedRequestsLoading || state is AssignedRequestsInitial)
@@ -51,7 +52,7 @@ class AssignedRequestsContent extends StatelessWidget {
             padding: EdgeInsets.all(18.w),
             children: List.generate(
               3,
-                  (_) => Container(
+              (_) => Container(
                 height: 145.h,
                 margin: EdgeInsets.only(bottom: 12.h),
                 decoration: BoxDecoration(
@@ -69,10 +70,10 @@ class AssignedRequestsContent extends StatelessWidget {
             message: state is AssignedRequestsFailure
                 ? state.failure.errMessage
                 : accountText(
-              context,
-              'تعذر تحميل الطلبات',
-              'Could not load requests',
-            ),
+                    context,
+                    'تعذر تحميل الطلبات',
+                    'Could not load requests',
+                  ),
             onPressed: () => cubit.load(),
           ),
         );
@@ -118,11 +119,11 @@ class AssignedRequestsContent extends StatelessWidget {
                 ),
               ),
             ...items.map(
-                  (request) => AssignedRequestCard(
+              (request) => AssignedRequestCard(
                 request: request,
                 prominent: !request.isClosed,
                 busy:
-                state is AssignedRequestsResponding &&
+                    state is AssignedRequestsResponding &&
                     state.id == request.id,
                 onAccept: state is AssignedRequestsResponding
                     ? null
@@ -130,17 +131,20 @@ class AssignedRequestsContent extends StatelessWidget {
                 onReject: state is AssignedRequestsResponding
                     ? null
                     : () => respond(context, request.id, false),
-                onDetails: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) =>
-                    const {
-                      'completed_unpaid',
-                      'started_by_technical',
-                    }.contains(request.statusValue.trim().toLowerCase())
-                        ? TechnicalWorkInProgressView(request: request)
-                        : AssignedRequestDetailsView(request: request),
-                  ),
-                ),
+                onDetails: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          const {
+                            'completed_unpaid',
+                            'started_by_technical',
+                          }.contains(request.statusValue.trim().toLowerCase())
+                          ? TechnicalWorkInProgressView(request: request)
+                          : AssignedRequestDetailsView(request: request),
+                    ),
+                  );
+                  if (context.mounted) cubit.load();
+                },
               ),
             ),
             if (state is AssignedRequestsFailure)
@@ -153,11 +157,11 @@ class AssignedRequestsContent extends StatelessWidget {
                 child: state is AssignedRequestsLoadingMore
                     ? const CircularProgressIndicator()
                     : TextButton(
-                  onPressed: () => cubit.load(more: true),
-                  child: Text(
-                    accountText(context, 'تحميل المزيد', 'Load more'),
-                  ),
-                ),
+                        onPressed: () => cubit.load(more: true),
+                        child: Text(
+                          accountText(context, 'تحميل المزيد', 'Load more'),
+                        ),
+                      ),
               ),
           ],
         ),

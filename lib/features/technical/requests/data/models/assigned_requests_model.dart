@@ -72,9 +72,22 @@ class AssignedRequest {
     this.longitude,
     required this.hasInvoice,
   });
+  String get stage => statusValue.trim().toLowerCase();
+  bool get isSuspended =>
+      const {'suspended', 'suspended_by_technical'}.contains(stage);
+  bool get isReceived => const {
+    'received',
+    'recived',
+    'received_by_technical',
+    'recived_by_technical',
+    'received_by_technician',
+    'accepted_by_technical',
+  }.contains(stage);
   bool get isClosed => const {
     'completed',
     'complete',
+    'completed_paid',
+    'paid',
     'finished',
     'closed',
     'canceled',
@@ -95,17 +108,17 @@ class AssignedRequest {
       .join(' + ');
   double? get itemsTotal =>
       products.isEmpty || products.any((e) => e.totalPrice == null)
-          ? null
-          : products.fold<double>(0, (sum, e) => sum + e.totalPrice!);
+      ? null
+      : products.fold<double>(0, (sum, e) => sum + e.totalPrice!);
   bool get hasLocation =>
       latitude != null &&
-          longitude != null &&
-          latitude!.isFinite &&
-          longitude!.isFinite &&
-          latitude! >= -90 &&
-          latitude! <= 90 &&
-          longitude! >= -180 &&
-          longitude! <= 180;
+      longitude != null &&
+      latitude!.isFinite &&
+      longitude!.isFinite &&
+      latitude! >= -90 &&
+      latitude! <= 90 &&
+      longitude! >= -180 &&
+      longitude! <= 180;
   factory AssignedRequest.fromJson(Map<String, dynamic> json) {
     final status = assignedMap(json['status']);
     final customer = assignedMap(json['customer']);
@@ -115,7 +128,9 @@ class AssignedRequest {
     return AssignedRequest(
       id: id,
       code: '${json['code'] ?? id}',
-      statusValue: '${status['value'] ?? ''}',
+      statusValue: json['status'] is String
+          ? json['status'] as String
+          : '${status['value'] ?? ''}',
       statusLabel: '${status['label'] ?? ''}',
       products: (json['products'] as List? ?? [])
           .whereType<Map>()
@@ -129,7 +144,7 @@ class AssignedRequest {
       notes: json['customer_notes']?.toString(),
       latitude: assignedDouble(json['latitude']),
       longitude: assignedDouble(json['longitude']),
-      hasInvoice: json['has_invoice'] == true,
+      hasInvoice: const {true, 1, '1'}.contains(json['has_invoice']),
     );
   }
 }
@@ -149,11 +164,11 @@ class AssignedRequestsModel {
   });
   bool get hasMore =>
       (next?.isNotEmpty == true) ||
-          (lastPage != null && currentPage < lastPage!);
+      (lastPage != null && currentPage < lastPage!);
   factory AssignedRequestsModel.fromJson(
-      Map<String, dynamic> json, {
-        int page = 1,
-      }) {
+    Map<String, dynamic> json, {
+    int page = 1,
+  }) {
     if (json['status'] != true || json['data'] is! List)
       throw const FormatException('Invalid assigned requests response');
     final meta = assignedMap(json['meta']);
@@ -165,8 +180,8 @@ class AssignedRequestsModel {
       requests: (json['data'] as List)
           .map(
             (e) =>
-            AssignedRequest.fromJson(Map<String, dynamic>.from(e as Map)),
-      )
+                AssignedRequest.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
           .toList(),
       currentPage: assignedInt(meta['current_page']) ?? page,
       lastPage: assignedInt(meta['last_page']),

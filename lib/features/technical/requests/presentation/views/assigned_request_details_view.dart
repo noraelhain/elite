@@ -1,12 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../../../core/services/service_locator.dart';
 import '../../data/repos/assigned_requests_repo.dart';
 import '../manager/start_request/start_request_cubit.dart';
 import 'technical_work_in_progress_view.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/functions/is_arabic.dart';
 import '../../../../account/presentation/widgets/account_avatar.dart';
@@ -15,7 +18,14 @@ import '../../data/models/assigned_requests_model.dart';
 
 class AssignedRequestDetailsView extends StatefulWidget {
   final AssignedRequest request;
-  const AssignedRequestDetailsView({super.key, required this.request});
+  final bool suspended;
+  final bool? canStart;
+  const AssignedRequestDetailsView({
+    super.key,
+    required this.request,
+    this.suspended = false,
+    this.canStart,
+  });
 
   @override
   State<AssignedRequestDetailsView> createState() =>
@@ -26,6 +36,21 @@ class _AssignedRequestDetailsViewState
     extends State<AssignedRequestDetailsView> {
   late final StartRequestCubit startCubit;
   bool workPageOpen = false;
+  bool resuming = false;
+  Future<void> resume() async {
+    if (resuming) return;
+    setState(() => resuming = true);
+    final result = await getIt<AssignedRequestsRepo>().resume(request.id);
+    if (!mounted) return;
+    setState(() => resuming = false);
+    result.fold(
+      (failure) =>
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(failure.errMessage))),
+      (_) => Navigator.pop(context),
+    );
+  }
+
   AssignedRequest get request => widget.request;
   @override
   void initState() {
@@ -43,7 +68,7 @@ class _AssignedRequestDetailsViewState
     if (workPageOpen) return;
     workPageOpen = true;
     try {
-      await Navigator.of(context).push(
+      final changed = await Navigator.of(context).push<bool>(
         MaterialPageRoute(
           builder: (_) => TechnicalWorkInProgressView(
             request: request,
@@ -51,6 +76,7 @@ class _AssignedRequestDetailsViewState
           ),
         ),
       );
+      if (mounted && changed == true) Navigator.pop(context);
     } finally {
       workPageOpen = false;
     }
@@ -78,44 +104,51 @@ class _AssignedRequestDetailsViewState
   Widget build(BuildContext context) {
     final hasCustomer =
         request.customerName?.trim().isNotEmpty == true ||
-            request.customerPhone?.trim().isNotEmpty == true ||
-            request.address?.trim().isNotEmpty == true;
+        request.customerPhone?.trim().isNotEmpty == true ||
+        request.address?.trim().isNotEmpty == true;
     return BlocConsumer<StartRequestCubit, StartRequestState>(
       bloc: startCubit,
       listener: (context, state) {
         if (state.error != null)
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.error!)));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(state.error!)));
         if (state.startedAt != null) showWork(state.startedAt!);
       },
       builder: (context, state) => PopScope(
-        canPop: !state.loading,
+        canPop: !state.loading && !resuming,
         child: AccountScaffold(
           title: accountText(
             context,
             'طلب #${request.code}',
             'Request #${request.code}',
           ),
-          bottomBar: AccountSaveBar(
-            label: accountText(context, 'ابدأ العمل ', 'start job'),
-            loading: state.loading,
-            onPressed:
-            request.isClosed ||
-                const {
-                  'declined_by_technical',
-                  'invoiced',
-                }.contains(request.statusValue.trim().toLowerCase())
-                ? null
-                : () {
-              final startedAt = state.startedAt;
-              if (startedAt != null) {
-                showWork(startedAt);
-              } else {
-                startCubit.start(request.id);
-              }
-            },
-          ),
+          bottomBar: widget.suspended || request.isSuspended
+              ? AccountSaveBar(
+                  label: accountText(context, 'استئناف العمل', 'Resume work'),
+                  loading: resuming,
+                  onPressed: resuming ? null : resume,
+                )
+              : !(widget.canStart ?? request.isReceived)
+              ? null
+              : AccountSaveBar(
+                  label: accountText(context, 'ابدأ العمل ', 'start job'),
+                  loading: state.loading,
+                  onPressed:
+                      request.isClosed ||
+                          const {
+                            'declined_by_technical',
+                            'invoiced',
+                          }.contains(request.statusValue.trim().toLowerCase())
+                      ? null
+                      : () {
+                          final startedAt = state.startedAt;
+                          if (startedAt != null) {
+                            showWork(startedAt);
+                          } else {
+                            startCubit.start(request.id);
+                          }
+                        },
+                ),
           body: ListView(
             padding: EdgeInsets.fromLTRB(18.w, 4.h, 18.w, 20.h),
             children: [
@@ -238,7 +271,7 @@ class _AssignedRequestDetailsViewState
                     ),
                     SizedBox(height: 16.h),
                     ...request.products.map(
-                          (product) => Padding(
+                      (product) => Padding(
                         padding: EdgeInsets.only(bottom: 14.h),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,

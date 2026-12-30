@@ -1,9 +1,13 @@
 import '../models/technical_request_history.dart';
 import '../models/new_payment_request.dart';
+
 import 'package:dio/dio.dart';
+
 import '../models/deposit_receipt.dart';
+
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+
 import '../../../../../core/constants/app_strings.dart';
 import '../../../../../core/constants/end_points.dart';
 import '../../../../../core/databases/api/dio_consumer.dart';
@@ -35,6 +39,14 @@ class AssignedRequestsRepoImpl implements AssignedRequestsRepo {
   }
 
   @override
+  Future<Either<Failure, String>> suspend(int id, String notes) => action(
+    EndPoints.suspendRequest(id),
+    data: FormData.fromMap({'notes': notes.trim()}),
+  );
+  @override
+  Future<Either<Failure, String>> resume(int id) =>
+      action(EndPoints.resumeRequest(id));
+  @override
   Future<Either<Failure, String>> start(int id) =>
       action(EndPoints.startAssignedRequest(id));
   @override
@@ -50,9 +62,9 @@ class AssignedRequestsRepoImpl implements AssignedRequestsRepo {
       );
   @override
   Future<Either<Failure, String>> requestPayment(
-      int id,
-      NewPaymentRequest payment,
-      ) {
+    int id,
+    NewPaymentRequest payment,
+  ) {
     final data = FormData();
     data.fields.addAll(payment.fields.entries);
     data.fields.addAll(
@@ -109,18 +121,19 @@ class AssignedRequestsRepoImpl implements AssignedRequestsRepo {
   }) => getRequestPage(EndPoints.assignedRequests, page);
   @override
   Future<Either<Failure, AssignedRequestsModel>> getRequestHistory(
-      TechnicalRequestSource source, {
-        int page = 1,
-      }) => getRequestPage(switch (source) {
+    TechnicalRequestSource source, {
+    int page = 1,
+  }) => getRequestPage(switch (source) {
     TechnicalRequestSource.received => EndPoints.receivedRequests,
+    TechnicalRequestSource.suspended => EndPoints.suspendedRequests,
     TechnicalRequestSource.started => EndPoints.startedRequests,
     TechnicalRequestSource.unpaid => EndPoints.completedUnpaidRequests,
     TechnicalRequestSource.all => EndPoints.technicalOrders,
   }, page);
   Future<Either<Failure, AssignedRequestsModel>> getRequestPage(
-      String endpoint,
-      int page,
-      ) async {
+    String endpoint,
+    int page,
+  ) async {
     try {
       if (!await network.networkInfo.isConnected)
         return Left(

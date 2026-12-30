@@ -18,6 +18,16 @@ String orderStatusText(BuildContext context, OrderHistoryItem order) {
     'new': ['جديد', 'New'],
     'pending': ['بانتظار إسناد فني', 'Awaiting technician'],
     'assigned_to_technician': ['تم إسناد فني', 'Technician assigned'],
+    'suspended': ['العمل معلّق', 'Work suspended'],
+    'suspended_by_technical': ['الفني علّق العمل', 'Work suspended'],
+    'received_by_technical': [
+      'استلم الفني الطلب',
+      'Technician received the order',
+    ],
+    'recived_by_technical': [
+      'استلم الفني الطلب',
+      'Technician received the order',
+    ],
     'started_by_technical': ['بدأ الفني التنفيذ', 'Work started'],
     'completed_unpaid': [
       'اكتمل التنفيذ ولم يتم السداد',

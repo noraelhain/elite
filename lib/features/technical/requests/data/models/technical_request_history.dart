@@ -1,6 +1,6 @@
 import 'assigned_requests_model.dart';
 
-enum TechnicalRequestSource { received, started, unpaid, all }
+enum TechnicalRequestSource { received, started, suspended, unpaid, all }
 
 enum TechnicalRequestTab { upcoming, completed, canceled }
 
@@ -17,23 +17,43 @@ class TechnicalHistoryEntry {
     'cancelled_by_customer',
     'canceled_by_customer',
   }.contains(status);
+  bool get suspended =>
+      request.isSuspended ||
+      (source == TechnicalRequestSource.suspended &&
+          !request.isClosed &&
+          !unpaid);
+  bool get canStart =>
+      !canceled &&
+      !suspended &&
+      !started &&
+      !unpaid &&
+      !request.isClosed &&
+      !request.hasInvoice &&
+      !const {
+        'invoiced',
+        'pending',
+        'new',
+        'assigned_to_technician',
+        'assigned',
+      }.contains(status) &&
+      (request.isReceived || source == TechnicalRequestSource.received);
   bool get unpaid =>
       status == 'completed_unpaid' ||
-          (status.isEmpty && source == TechnicalRequestSource.unpaid);
+      (status.isEmpty && source == TechnicalRequestSource.unpaid);
   bool get started =>
       status == 'started_by_technical' ||
-          (status.isEmpty && source == TechnicalRequestSource.started);
+      (status.isEmpty && source == TechnicalRequestSource.started);
   TechnicalRequestTab get tab => canceled
       ? TechnicalRequestTab.canceled
       : unpaid ||
-      const {
-        'completed',
-        'complete',
-        'completed_paid',
-        'paid',
-        'finished',
-        'closed',
-      }.contains(status)
+            const {
+              'completed',
+              'complete',
+              'completed_paid',
+              'paid',
+              'finished',
+              'closed',
+            }.contains(status)
       ? TechnicalRequestTab.completed
       : TechnicalRequestTab.upcoming;
   DateTime? get appointmentDate =>
@@ -41,14 +61,15 @@ class TechnicalHistoryEntry {
 }
 
 List<TechnicalHistoryEntry> mergeTechnicalHistory(
-    Map<TechnicalRequestSource, AssignedRequestsModel> pages,
-    ) {
+  Map<TechnicalRequestSource, AssignedRequestsModel> pages,
+) {
   final entries = <int, TechnicalHistoryEntry>{};
   // The all-orders feed supplies explicit statuses; dedicated feeds supply context
   // when their status fields are null. Never turn null into an invented status.
   for (final source in [
     TechnicalRequestSource.received,
     TechnicalRequestSource.started,
+    TechnicalRequestSource.suspended,
     TechnicalRequestSource.unpaid,
     TechnicalRequestSource.all,
   ]) {
@@ -56,7 +77,7 @@ List<TechnicalHistoryEntry> mergeTechnicalHistory(
       final old = entries[request.id];
       if (source == TechnicalRequestSource.all &&
           old != null &&
-          request.statusValue.trim().isEmpty)
+          request.stage.isEmpty)
         continue;
       if (source == TechnicalRequestSource.all &&
           old != null &&

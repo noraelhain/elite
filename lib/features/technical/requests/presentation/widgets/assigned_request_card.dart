@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/functions/is_arabic.dart';
 import '../../../../account/presentation/widgets/account_ui.dart';
@@ -46,10 +47,10 @@ class AssignedRequestCard extends StatelessWidget {
                 child: Text(
                   title.isEmpty
                       ? accountText(
-                    context,
-                    'طلب #${request.code}',
-                    'Request #${request.code}',
-                  )
+                          context,
+                          'طلب #${request.code}',
+                          'Request #${request.code}',
+                        )
                       : title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -73,7 +74,7 @@ class AssignedRequestCard extends StatelessWidget {
                   ),
                   child: Text(
                     request.statusLabel.isNotEmpty
-                        ? request.statusValue
+                        ? request.statusLabel
                         : request.statusValue,
                     style: TextStyle(
                       fontSize: 10.sp,
@@ -176,13 +177,13 @@ class AssignedRequestCard extends StatelessWidget {
                       ),
                       child: busy
                           ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
                           : Text(accountText(context, 'قبول الطلب', 'Accept')),
                     ),
                   ),

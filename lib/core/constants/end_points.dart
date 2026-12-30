@@ -2,6 +2,9 @@ class EndPoints {
   static const String createFromCart = '/create-from-cart';
   static String getOrderInvoice(int id) => '/orders/$id/get-invoice';
   static const String receivedRequests = '/recived-requests';
+  static const String suspendedRequests = '/suspended-requests';
+  static String suspendRequest(int id) => '/orders/$id/suspend';
+  static String resumeRequest(int id) => '/orders/$id/unsuspend';
   static const String startedRequests = '/started-requests';
   static const String completedUnpaidRequests = '/completed-unpaid-requests';
   static const String technicalOrders = '/orders';
