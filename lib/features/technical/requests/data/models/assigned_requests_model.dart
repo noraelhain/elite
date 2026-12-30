@@ -1,3 +1,5 @@
+import '../../../../../core/data/models/order_display_price.dart';
+
 class AssignedRequestStats {
   final int? total, canceled, completed, pending;
   const AssignedRequestStats({
@@ -56,6 +58,7 @@ class AssignedRequest {
       notes;
   final double? latitude, longitude;
   final bool hasInvoice;
+  final double? displayPrice;
   const AssignedRequest({
     required this.id,
     required this.code,
@@ -71,6 +74,7 @@ class AssignedRequest {
     this.latitude,
     this.longitude,
     required this.hasInvoice,
+    this.displayPrice,
   });
   String get stage => statusValue.trim().toLowerCase();
   bool get isSuspended =>
@@ -107,9 +111,10 @@ class AssignedRequest {
       .where((e) => e.trim().isNotEmpty)
       .join(' + ');
   double? get itemsTotal =>
-      products.isEmpty || products.any((e) => e.totalPrice == null)
-      ? null
-      : products.fold<double>(0, (sum, e) => sum + e.totalPrice!);
+      displayPrice ??
+      (products.isEmpty || products.any((e) => e.totalPrice == null)
+          ? null
+          : products.fold<double>(0, (sum, e) => sum + e.totalPrice!));
   bool get hasLocation =>
       latitude != null &&
       longitude != null &&
@@ -144,6 +149,7 @@ class AssignedRequest {
       notes: json['customer_notes']?.toString(),
       latitude: assignedDouble(json['latitude']),
       longitude: assignedDouble(json['longitude']),
+      displayPrice: displayOrderPrice(json),
       hasInvoice: const {true, 1, '1'}.contains(json['has_invoice']),
     );
   }

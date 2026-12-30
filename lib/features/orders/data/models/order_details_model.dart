@@ -1,3 +1,4 @@
+import '../../../../core/data/models/order_display_price.dart';
 import 'orders_history_model.dart';
 
 class OrderDetailsModel {
@@ -31,7 +32,7 @@ class OrderDetailsModel {
           .whereType<Map>()
           .map((e) => OrderDetailsLine.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
-      price: double.tryParse('${data['price']}'),
+      price: displayOrderPrice(data),
       createdAt: DateTime.tryParse('${data['created_at'] ?? ''}'),
       updatedAt: DateTime.tryParse('${data['updated_at'] ?? ''}'),
       proposedCount: int.tryParse('${data['product_proposals_count']}'),
@@ -75,13 +76,10 @@ class OrderDetailsLine {
     return OrderDetailsLine(
       name: orderMap(item['name']),
       description: orderMap(item['description']),
-      categories: [
-        orderMap(main['name']),
-        orderMap(category['name']),
-      ],
+      categories: [orderMap(main['name']), orderMap(category['name'])],
       quantity: int.tryParse('${json['quantity']}'),
       unitPrice: double.tryParse('${json['unit_price']}'),
-      totalPrice: double.tryParse('${json['total_price']}'),
+      totalPrice: displayLinePrice(json),
       currency: OrderHistoryLine.fromJson(json).currency,
     );
   }

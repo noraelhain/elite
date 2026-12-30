@@ -141,17 +141,17 @@ class AssignedRequestCard extends StatelessWidget {
               ],
             ),
           ],
-          if (request.itemsTotal != null) ...[
-            SizedBox(height: 12.h),
-            Text(
-              '${accountText(context, 'قيمة البنود', 'Items total')}: ${request.itemsTotal!.toStringAsFixed(2)}',
-              style: TextStyle(
-                color: AppColors.badgeTextGreen,
-                fontSize: 15.sp,
-                fontWeight: FontWeight.bold,
-              ),
+          SizedBox(height: 12.h),
+          Text(
+            request.itemsTotal == null
+                ? accountText(context, 'السعر غير متاح', 'Price unavailable')
+                : '${accountText(context, 'السعر', 'Price')}: ${request.itemsTotal!.toStringAsFixed(2)}',
+            style: TextStyle(
+              color: AppColors.badgeTextGreen,
+              fontSize: 15.sp,
+              fontWeight: FontWeight.bold,
             ),
-          ],
+          ),
           if (prominent && request.statusValue == 'assigned_to_technician') ...[
             SizedBox(height: 12.h),
             Row(

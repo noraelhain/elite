@@ -74,11 +74,22 @@ class TechnicalHistoryCard extends StatelessWidget {
             ),
             SizedBox(height: 10.h),
             Text(
-              '#${request.code}${request.customerDate?.isNotEmpty == true ? ' · ${request.customerDate}' : ''}${request.itemsTotal == null ? '' : ' · ${request.itemsTotal!.toStringAsFixed(2)}'}',
+              '#${request.code}${request.customerDate?.isNotEmpty == true ? ' · ${request.customerDate}' : ''}',
               style: TextStyle(
                 fontSize: 10.sp,
                 color: AppColors.subtitleGrey,
                 height: 1.5,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              request.itemsTotal == null
+                  ? accountText(context, 'السعر غير متاح', 'Price unavailable')
+                  : "${accountText(context, 'السعر', 'Price')}: ${request.itemsTotal!.toStringAsFixed(2)}",
+              style: TextStyle(
+                color: AppColors.badgeTextGreen,
+                fontSize: 15.sp,
+                fontWeight: FontWeight.bold,
               ),
             ),
             if (request.customerName?.isNotEmpty == true ||

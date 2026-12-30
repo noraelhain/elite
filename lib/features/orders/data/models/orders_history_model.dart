@@ -1,3 +1,5 @@
+import '../../../../core/data/models/order_display_price.dart';
+
 class OrderHistoryItem {
   final int id;
   final String code, statusValue, statusLabel;
@@ -62,8 +64,8 @@ class OrderHistoryItem {
 
   factory OrderHistoryItem.fromJson(Map<String, dynamic> json) {
     final status = json['status'];
-    final nameSource = json['product'] ?? json['category'];
-    final returnedPrice = orderHistoryReturnedPrice(json);
+    final nameSource = json['service'] ?? json['product'] ?? json['category'];
+    final returnedPrice = displayOrderPrice(json);
     return OrderHistoryItem(
       id: orderInt(json['id']),
       code: '${json['code'] ?? json['id'] ?? ''}',
@@ -155,28 +157,3 @@ int orderInt(dynamic value, [int fallback = 0]) =>
 double orderDouble(dynamic value) => double.tryParse('$value') ?? 0;
 String localizedOrderText(Map<String, dynamic> value, bool ar) =>
     '${value[ar ? 'ar' : 'en'] ?? value[ar ? 'en' : 'ar'] ?? ''}';
-
-double? orderHistoryReturnedPrice(Map<String, dynamic> json) {
-  double? number(dynamic raw) {
-    final value = raw is Map ? raw['value'] : raw;
-    final parsed = double.tryParse('$value');
-    return parsed != null && parsed.isFinite ? parsed : null;
-  }
-
-  for (final key in ['price', 'total', 'total_price']) {
-    final value = number(json[key]);
-    if (value != null) return value;
-  }
-  final lines = json['items'] ?? json['products'];
-  if (lines is List && lines.isNotEmpty) {
-    double total = 0;
-    for (final line in lines) {
-      if (line is! Map) return null;
-      final value = number(line['total_price']);
-      if (value == null) return null;
-      total += value;
-    }
-    return total.isFinite ? total : null;
-  }
-  return null;
-}

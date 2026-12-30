@@ -100,7 +100,11 @@ class OrderHistoryCard extends StatelessWidget {
                   order.priceAvailable
                       ? '${order.price.toStringAsFixed(2)} ${order.currency}'
                             .trim()
-                      : '—',
+                      : ordersText(
+                          context,
+                          'السعر غير متاح',
+                          'Price unavailable',
+                        ),
                   style: TextStyle(
                     fontSize: 17.sp,
                     fontWeight: FontWeight.bold,
