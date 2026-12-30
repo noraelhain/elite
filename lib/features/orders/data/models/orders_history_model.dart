@@ -20,22 +20,30 @@ class OrderHistoryItem {
     this.priceAvailable = true,
   });
 
+  bool get invoiceAvailable =>
+      hasInvoice || statusValue.trim().toLowerCase() == 'invoiced';
   bool get isPrevious => const {
     'completed',
+    'completed_paid',
+    'completed_unpaid',
     'complete',
     'finished',
     'closed',
+    'cancelled_by_customer',
+    'canceled_by_customer',
     'cancelled',
     'canceled',
     'rejected',
     'delivered',
   }.contains(statusValue.toLowerCase());
   bool get isCancelled => const {
+    'cancelled_by_customer',
+    'canceled_by_customer',
     'cancelled',
     'canceled',
     'rejected',
   }.contains(statusValue.toLowerCase());
-  bool get awaitingPrice => !isCancelled && !hasInvoice && price == 0;
+  bool get awaitingPrice => !isCancelled && !invoiceAvailable && price == 0;
   String title(bool ar) {
     final names = items
         .map((e) => e.name(ar))
@@ -72,7 +80,10 @@ class OrderHistoryItem {
       fallbackName: nameSource is Map ? orderMap(nameSource['name']) : {},
       price: returnedPrice ?? 0,
       priceAvailable: returnedPrice != null,
-      hasInvoice: json['has_invoice'] == true || json['has_invoice'] == 1,
+      hasInvoice:
+          json['has_invoice'] == true ||
+          json['has_invoice'] == 1 ||
+          json['has_invoice'] == '1',
       date: DateTime.tryParse('${json['date'] ?? json['created_at'] ?? ''}'),
     );
   }
@@ -127,8 +138,8 @@ class OrdersHistoryModel {
       orders: (json['data'] as List)
           .map(
             (e) =>
-            OrderHistoryItem.fromJson(Map<String, dynamic>.from(e as Map)),
-      )
+                OrderHistoryItem.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
           .toList(),
       total: int.tryParse('${meta['total']}'),
       currentPage: orderInt(meta['current_page'], 1),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/functions/is_arabic.dart';
 import '../../data/models/orders_history_model.dart';
 
@@ -8,12 +9,24 @@ String orderStatusText(BuildContext context, OrderHistoryItem order) {
   if (order.statusValue.trim().toLowerCase() == 'invoiced') {
     return ordersText(context, 'تم إصدار الفاتورة', 'Invoiced');
   }
-  if (isArabic(context) && order.statusLabel.isNotEmpty) {
+  if (isArabic(context) &&
+      order.statusLabel.isNotEmpty &&
+      order.statusLabel != order.statusValue) {
     return order.statusLabel;
   }
   const names = {
     'new': ['جديد', 'New'],
     'pending': ['بانتظار إسناد فني', 'Awaiting technician'],
+    'assigned_to_technician': ['تم إسناد فني', 'Technician assigned'],
+    'started_by_technical': ['بدأ الفني التنفيذ', 'Work started'],
+    'completed_unpaid': [
+      'اكتمل التنفيذ ولم يتم السداد',
+      'Completed, awaiting payment',
+    ],
+    'completed_paid': ['اكتمل التنفيذ وتم السداد', 'Completed and paid'],
+    'declined_by_technical': ['اعتذر الفني عن الطلب', 'Technician declined'],
+    'cancelled_by_customer': ['ألغى العميل الطلب', 'Cancelled by customer'],
+    'canceled_by_customer': ['ألغى العميل الطلب', 'Cancelled by customer'],
     'assigned': ['تم إسناد فني', 'Technician assigned'],
     'on_the_way': ['الفني في الطريق', 'Technician on the way'],
     'in_progress': ['جاري التنفيذ', 'In progress'],

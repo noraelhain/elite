@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/functions/is_arabic.dart';
 import '../../data/models/orders_history_model.dart';
@@ -18,7 +19,7 @@ class OrderHistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = order.title(isArabic(context));
-    final invoiced = order.statusValue.trim().toLowerCase() == 'invoiced';
+    final invoiced = order.invoiceAvailable;
     final color = order.isCancelled
         ? const Color(0xFFE46A4B)
         : order.isPrevious
@@ -43,10 +44,10 @@ class OrderHistoryCard extends StatelessWidget {
                 child: Text(
                   title.isEmpty
                       ? ordersText(
-                    context,
-                    'طلب #${order.code}',
-                    'Order #${order.code}',
-                  )
+                          context,
+                          'طلب #${order.code}',
+                          'Order #${order.code}',
+                        )
                       : title,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
@@ -98,7 +99,7 @@ class OrderHistoryCard extends StatelessWidget {
                 child: Text(
                   order.priceAvailable
                       ? '${order.price.toStringAsFixed(2)} ${order.currency}'
-                      .trim()
+                            .trim()
                       : '—',
                   style: TextStyle(
                     fontSize: 17.sp,

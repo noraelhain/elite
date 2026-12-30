@@ -1,6 +1,11 @@
+import 'dart:async';
+
+import 'order_invoice_view.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_styles.dart';
 import '../../../../core/functions/is_arabic.dart';
@@ -22,16 +27,36 @@ class OrderHistoryDetailsView extends StatefulWidget {
       _OrderHistoryDetailsViewState();
 }
 
-class _OrderHistoryDetailsViewState extends State<OrderHistoryDetailsView> {
+class _OrderHistoryDetailsViewState extends State<OrderHistoryDetailsView>
+    with WidgetsBindingObserver {
+  late final Timer timer;
+  void refreshStatus() {
+    if (!mounted ||
+        ModalRoute.of(context)?.isCurrent != true ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+        cubit.state is! OrderDetailsSuccess)
+      return;
+    cubit.load(widget.orderId, silent: true);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) refreshStatus();
+  }
+
   late final OrderDetailsCubit cubit;
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    timer = Timer.periodic(const Duration(seconds: 30), (_) => refreshStatus());
     cubit = getIt<OrderDetailsCubit>()..load(widget.orderId);
   }
 
   @override
   void dispose() {
+    timer.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     cubit.close();
     super.dispose();
   }
@@ -41,9 +66,8 @@ class _OrderHistoryDetailsViewState extends State<OrderHistoryDetailsView> {
     textDirection: isArabic(context) ? TextDirection.rtl : TextDirection.ltr,
     child: Theme(
       data: Theme.of(context).copyWith(
-        textTheme: Theme.of(context).textTheme.apply(
-          fontFamily: AppStyles.styleMedium16(context).fontFamily,
-        ),
+        textTheme: Theme.of(context).textTheme
+            .apply(fontFamily: AppStyles.styleMedium16(context).fontFamily),
       ),
       child: Scaffold(
         backgroundColor: AppColors.homeBackground,
@@ -59,9 +83,8 @@ class _OrderHistoryDetailsViewState extends State<OrderHistoryDetailsView> {
                 'طلب #${state is OrderDetailsSuccess ? state.model.order.code : widget.orderId}',
                 'Order #${state is OrderDetailsSuccess ? state.model.order.code : widget.orderId}',
               ),
-              style: AppStyles.styleMedium16(
-                context,
-              ).copyWith(fontWeight: FontWeight.bold),
+              style: AppStyles.styleMedium16(context)
+                  .copyWith(fontWeight: FontWeight.bold),
             ),
           ),
         ),
@@ -92,6 +115,22 @@ class _OrderHistoryDetailsViewState extends State<OrderHistoryDetailsView> {
                     padding: EdgeInsets.symmetric(vertical: 14.h),
                     children: [
                       OrderDetailsSummary(model: model),
+                      if (model.order.invoiceAvailable)
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.receipt_long_outlined),
+                          label: Text(
+                            ordersText(context, 'عرض الفاتورة', 'View invoice'),
+                          ),
+                          onPressed: () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    OrderInvoiceView(orderId: model.order.id),
+                              ),
+                            );
+                            refreshStatus();
+                          },
+                        ),
                       if (model.lines.isNotEmpty || model.price != null)
                         OrderDetailsCost(model: model),
                       if ((model.proposedCount ?? 0) > 0 ||
