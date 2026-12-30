@@ -9,10 +9,8 @@ import '../../../../core/functions/is_arabic.dart';
 import '../../../../core/widgets/back_icon_button.dart';
 import '../../data/models/catalog_model.dart';
 import '../widgets/service_image_gallery.dart';
-import '../../../checkout/data/models/order_draft.dart';
-import '../../../checkout/presentation/views/order_details_view.dart';
 
-class CatalogItemDetailsView extends StatefulWidget {
+class CatalogItemDetailsView extends StatelessWidget {
   const CatalogItemDetailsView({
     super.key,
     required this.item,
@@ -22,25 +20,6 @@ class CatalogItemDetailsView extends StatefulWidget {
   final bool canAdd;
 
   @override
-  State<CatalogItemDetailsView> createState() => _CatalogItemDetailsState();
-}
-
-class _CatalogItemDetailsState extends State<CatalogItemDetailsView> {
-  CatalogItem get item => widget.item;
-  OrderDraft? draft;
-
-  void requestService() {
-    if (draft?.orderId != null) draft = null;
-    final order = draft ??= OrderDraft(
-      items: [item],
-      quantities: {item.key: 1},
-    );
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => OrderDetailsView(order: order)));
-  }
-
-  @override
   Widget build(BuildContext context) {
     final ar = isArabic(context);
     String text(String arabic, String english) => ar ? arabic : english;
@@ -48,7 +27,7 @@ class _CatalogItemDetailsState extends State<CatalogItemDetailsView> {
     final category = item.localized(item.categoryName, ar);
     final main = item.localized(item.mainCategoryName, ar);
     return Scaffold(
-      bottomNavigationBar: item.isProduct && !widget.canAdd
+      bottomNavigationBar: !canAdd
           ? null
           : SafeArea(
               child: Padding(
@@ -61,18 +40,16 @@ class _CatalogItemDetailsState extends State<CatalogItemDetailsView> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  onPressed: item.isProduct
-                      ? () => Navigator.pop(context, true)
-                      : requestService,
+                  onPressed: () => Navigator.pop(context, true),
                   icon: Icon(
                     item.isProduct
                         ? Icons.add_shopping_cart
-                        : Icons.calendar_month_outlined,
+                        : Icons.add,
                   ),
                   label: Text(
                     item.isProduct
                         ? text('إضافة للسلة', 'Add to cart')
-                        : text('اطلب الخدمة', 'Request service'),
+                        : text('إضافة للطلب', 'Add to order'),
                   ),
                 ),
               ),

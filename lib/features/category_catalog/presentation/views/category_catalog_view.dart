@@ -95,17 +95,12 @@ class _CategoryCatalogViewState extends State<CategoryCatalogView> {
     }
     setState(() {
       checkoutDraft = null;
-      final oldServices = selected.values
-          .where((value) => !value.isProduct)
-          .map((value) => value.key)
-          .toList();
-      for (final key in oldServices) {
-        selected.remove(key);
-        quantities.remove(key);
-      }
       if (delta > 0) {
         selected[item.key] = item;
         quantities[item.key] = 1;
+      } else {
+        selected.remove(item.key);
+        quantities.remove(item.key);
       }
     });
   }
@@ -194,15 +189,7 @@ class _CategoryCatalogViewState extends State<CategoryCatalogView> {
                         product: false,
                         quantities: quantities,
                         onQuantityChanged: change,
-                        onRemove: (item) {
-                          final id = cartItemIds[item.key];
-                          if (id != null) {
-                            cart.removeProduct(
-                              productId: item.id,
-                              cartItemId: id,
-                            );
-                          }
-                        },
+                        onRemove: (item) => change(item, -1),
                         loadingOperation: state is CartLoading
                             ? state.operation
                             : CartOperation.add,
@@ -312,7 +299,7 @@ class _CategoryCatalogViewState extends State<CategoryCatalogView> {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute(builder: (_) => OrderDetailsView(order: order)));
-    if (mounted && order.orderId != null && items.every((e) => e.isProduct)) {
+    if (mounted && order.orderId != null) {
       setState(() {
         for (final item in items) {
           selected.remove(item.key);

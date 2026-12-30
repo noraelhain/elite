@@ -1,19 +1,22 @@
 import 'order_draft.dart';
 
 class ServiceRequestPayload {
-  final int serviceId;
+  final List<int> serviceIds;
   final Map<String, dynamic> fields;
   final List<String> photos;
   const ServiceRequestPayload({
-    required this.serviceId,
+    required this.serviceIds,
     required this.fields,
     required this.photos,
   });
   factory ServiceRequestPayload.fromOrder(OrderDraft order) {
-    final services = order.items.where((e) => !e.isProduct).toList();
+    final services = order.items;
+    final ids = services.map((item) => item.id).toSet();
     final appointment = order.appointment;
-    if (services.length != 1 ||
-        order.quantities[services.single.key] != 1 ||
+    if (services.isEmpty ||
+        ids.length != services.length ||
+        services.any((item) =>
+            item.isProduct || item.id <= 0 || order.quantities[item.key] != 1) ||
         appointment == null ||
         !appointment.isAfter(DateTime.now())) {
       throw const FormatException('invalidServiceSelection');
@@ -24,7 +27,7 @@ class ServiceRequestPayload {
     }
     String pad(int value) => value.toString().padLeft(2, '0');
     return ServiceRequestPayload(
-      serviceId: services.single.id,
+      serviceIds: List.unmodifiable(ids),
       fields: {
         'date':
         '${appointment.year}-${pad(appointment.month)}-${pad(appointment.day)} ${pad(appointment.hour)}:${pad(appointment.minute)}',
