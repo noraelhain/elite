@@ -5,6 +5,8 @@ class CatalogItem {
   final Map<String, dynamic> name, description;
   final double price;
   final String priceLabel, currency, image;
+  final List<String> alternateImages;
+  final String? categoryImage;
   final int? stock;
   final bool isProduct;
 
@@ -18,6 +20,8 @@ class CatalogItem {
     required this.image,
     required this.isProduct,
     this.stock,
+    this.categoryImage,
+    this.alternateImages = const [],
   });
 
   String get key => '${isProduct ? 'product' : 'service'}:$id';
@@ -34,12 +38,40 @@ class CatalogItem {
       .trim();
 
   factory CatalogItem.fromJson(
-      Map<String, dynamic> json, {
-        required bool isProduct,
-      }) {
+    Map<String, dynamic> json, {
+    required bool isProduct,
+  }) {
     final price = json['price'] as Map<String, dynamic>? ?? {};
     final label = price['label'];
-    final rawImage = (json['image'] ?? json['thumbnail'] ?? '').toString();
+    final base = Uri.parse(EndPoints.imageBaseUrl);
+    final images = <String>{};
+    void addImage(dynamic value) {
+      if (value is List) {
+        value.forEach(addImage);
+        return;
+      }
+      if (value is Map) {
+        addImage(value['url']);
+        return;
+      }
+      if (value is! String) return;
+      final path = value.trim();
+      if (path.isEmpty || path == 'null') return;
+      final ref = Uri.tryParse(path);
+      if (ref == null || ref.path.isEmpty) return;
+      var url = base.resolveUri(ref);
+      if (!url.isScheme('https') && !url.isScheme('http')) return;
+      if (url.host == base.host) url = url.replace(scheme: 'https');
+      images.add(url.toString());
+    }
+
+    addImage(json['image']);
+    addImage(json['thumbnail']);
+    addImage(json['gallery']);
+    addImage(json['images']);
+    final category = json['category'];
+    final itemCount = images.length;
+    if (category is Map) addImage(category['image']);
     Map<String, dynamic> localized(dynamic value) => value is Map
         ? Map<String, dynamic>.from(value)
         : {'ar': value ?? '', 'en': value ?? ''};
@@ -50,15 +82,15 @@ class CatalogItem {
       price: double.tryParse('${price['value']}') ?? 0,
       priceLabel: label is Map
           ? '${label['original'] ?? price['value']} ${label['currency'] ?? ''}'
-          .trim()
+                .trim()
           : '${label ?? price['value'] ?? ''}',
       currency: label is Map
           ? '${label['currency'] ?? ''}'
           : (label?.toString().replaceFirst(RegExp(r'^[\d.,\s]+'), '').trim() ??
-          ''),
-      image: rawImage.isEmpty
-          ? ''
-          : Uri.parse(EndPoints.imageBaseUrl).resolve(rawImage).toString(),
+                ''),
+      categoryImage: images.length > itemCount ? images.last : null,
+      image: images.firstOrNull ?? '',
+      alternateImages: images.skip(1).toList(growable: false),
       stock: json['stock'] == null ? null : int.tryParse('${json['stock']}'),
       isProduct: isProduct,
     );
@@ -75,16 +107,16 @@ class CatalogPage {
     required this.total,
   });
   factory CatalogPage.fromJson(
-      Map<String, dynamic> json, {
-        required bool isProduct,
-      }) {
+    Map<String, dynamic> json, {
+    required bool isProduct,
+  }) {
     final items = (json['data'] as List)
         .map(
           (e) => CatalogItem.fromJson(
-        Map<String, dynamic>.from(e as Map),
-        isProduct: isProduct,
-      ),
-    )
+            Map<String, dynamic>.from(e as Map),
+            isProduct: isProduct,
+          ),
+        )
         .toList();
     final meta = json['meta'] as Map?;
     return CatalogPage(

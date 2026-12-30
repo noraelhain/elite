@@ -1,7 +1,10 @@
+import '../views/catalog_item_details_view.dart';
 import '../../data/models/cart_change_model.dart';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/functions/is_arabic.dart';
@@ -61,75 +64,89 @@ class CatalogItemCard extends StatelessWidget {
         ),
       ],
     );
-    return Container(
-      padding: EdgeInsets.all(10.w),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: count > 0
-              ? AppColors.primaryColor
-              : AppColors.unselectedBorder,
-        ),
-      ),
-      child: product
-          ? Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                CatalogItemImage(item: item, size: double.infinity),
-                if (!available)
-                  Container(
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                    child: Text(
-                      AppStrings.outOfStock.tr(),
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-              ],
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () async {
+        final add = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => CatalogItemDetailsView(
+              item: item,
+              canAdd: enabled && !loading && available && count == 0,
             ),
           ),
-          SizedBox(height: 5.h),
-          info,
-          SizedBox(height: 6.h),
-          CatalogQuantityControl(
-            item: item,
-            loadingOperation: loadingOperation,
-            onRemove: onRemove,
-            enabled: enabled,
-            loading: loading,
-            count: count,
-            onChanged: onChanged,
+        );
+        if (context.mounted && add == true) onChanged(1);
+      },
+      child: Container(
+        padding: EdgeInsets.all(10.w),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(
+            color: count > 0
+                ? AppColors.primaryColor
+                : AppColors.unselectedBorder,
           ),
-        ],
-      )
-          : Row(
-        children: [
-          CatalogItemImage(item: item, size: 52.w),
-          SizedBox(width: 10.w),
-          Expanded(child: info),
-          SizedBox(width: 6.w),
-          CatalogQuantityControl(
-            item: item,
-            loadingOperation: loadingOperation,
-            onRemove: onRemove,
-            enabled: enabled,
-            loading: loading,
-            count: count,
-            onChanged: onChanged,
-          ),
-        ],
+        ),
+        child: product
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CatalogItemImage(item: item, size: double.infinity),
+                        if (!available)
+                          Container(
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.45),
+                              borderRadius: BorderRadius.circular(10.r),
+                            ),
+                            child: Text(
+                              AppStrings.outOfStock.tr(),
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 5.h),
+                  info,
+                  SizedBox(height: 6.h),
+                  CatalogQuantityControl(
+                    item: item,
+                    loadingOperation: loadingOperation,
+                    onRemove: onRemove,
+                    enabled: enabled,
+                    loading: loading,
+                    count: count,
+                    onChanged: onChanged,
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  CatalogItemImage(item: item, size: 52.w),
+                  SizedBox(width: 10.w),
+                  Expanded(child: info),
+                  SizedBox(width: 6.w),
+                  CatalogQuantityControl(
+                    item: item,
+                    loadingOperation: loadingOperation,
+                    onRemove: onRemove,
+                    enabled: enabled,
+                    loading: loading,
+                    count: count,
+                    onChanged: onChanged,
+                  ),
+                ],
+              ),
       ),
     );
   }
