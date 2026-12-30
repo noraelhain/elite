@@ -7,7 +7,7 @@ import 'catalog_tab.dart';
 
 class CatalogHeader extends StatelessWidget {
   final String arName, enName;
-  final String? mainArName, mainEnName, parentArName, parentEnName;
+  final String? mainArName, mainEnName;
   final CatalogCubit services, products;
   final bool showProducts;
   final ValueChanged<bool> onTabChanged;
@@ -17,8 +17,6 @@ class CatalogHeader extends StatelessWidget {
     required this.enName,
     this.mainArName,
     this.mainEnName,
-    this.parentArName,
-    this.parentEnName,
     required this.services,
     required this.products,
     required this.showProducts,
@@ -38,7 +36,6 @@ class CatalogHeader extends StatelessWidget {
             child: Text(
               [
                 ar ? mainArName : mainEnName,
-                ar ? parentArName : parentEnName,
                 ar ? arName : enName,
               ].whereType<String>().where((e) => e.isNotEmpty).join(' ‹ '),
               style: TextStyle(color: AppColors.subtitleGrey, fontSize: 11.sp),

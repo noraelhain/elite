@@ -20,14 +20,12 @@ import '../../../checkout/presentation/views/order_details_view.dart';
 class CategoryCatalogView extends StatefulWidget {
   final int categoryId;
   final String arName, enName;
-  final String? parentArName, parentEnName, mainArName, mainEnName;
+  final String? mainArName, mainEnName;
   const CategoryCatalogView({
     super.key,
     required this.categoryId,
     required this.arName,
     required this.enName,
-    this.parentArName,
-    this.parentEnName,
     this.mainArName,
     this.mainEnName,
   });
@@ -181,8 +179,6 @@ class _CategoryCatalogViewState extends State<CategoryCatalogView> {
                   enName: widget.enName,
                   mainArName: widget.mainArName,
                   mainEnName: widget.mainEnName,
-                  parentArName: widget.parentArName,
-                  parentEnName: widget.parentEnName,
                   services: services,
                   products: products,
                   showProducts: showProducts,

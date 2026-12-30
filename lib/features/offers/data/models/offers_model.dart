@@ -1,4 +1,4 @@
-import '../../../../../core/constants/end_points.dart';
+import '../../../../core/constants/end_points.dart';
 
 Map<String, dynamic> _map(dynamic value) =>
     Map<String, dynamic>.from(value as Map);
@@ -286,44 +286,17 @@ class OfferCategoryInfo {
   final int id;
   final OfferLocalizedText name;
   final String? image;
-  final OfferSubcategoryInfo? subcategory;
-
-  OfferCategoryInfo({
-    required this.id,
-    required this.name,
-    this.image,
-    this.subcategory,
-  });
-
-  factory OfferCategoryInfo.fromJson(Map<String, dynamic> json) {
-    return OfferCategoryInfo(
-      id: json[ApiKey.id] ?? 0,
-      name: json[ApiKey.name] != null
-          ? OfferLocalizedText.fromJson(json[ApiKey.name])
-          : OfferLocalizedText(ar: '', en: ''),
-      image: json[ApiKey.image]?.toString(),
-      subcategory: json['subcategory'] != null
-          ? OfferSubcategoryInfo.fromJson(_map(json['subcategory']))
-          : null,
-    );
-  }
-}
-
-class OfferSubcategoryInfo {
-  final int id;
-  final OfferLocalizedText name;
-  final String? image;
   final OfferMainCategoryInfo? maincategory;
 
-  OfferSubcategoryInfo({
+  OfferCategoryInfo({
     required this.id,
     required this.name,
     this.image,
     this.maincategory,
   });
 
-  factory OfferSubcategoryInfo.fromJson(Map<String, dynamic> json) {
-    return OfferSubcategoryInfo(
+  factory OfferCategoryInfo.fromJson(Map<String, dynamic> json) {
+    return OfferCategoryInfo(
       id: json[ApiKey.id] ?? 0,
       name: json[ApiKey.name] != null
           ? OfferLocalizedText.fromJson(json[ApiKey.name])

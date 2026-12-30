@@ -246,13 +246,13 @@ class _CategoryServicesContentState extends State<_CategoryServicesContent> {
                         imageUrl: imageUrl,
                         onTap: () {
                           GoRouter.of(context).push(
-                            AppRouter.subCategoryServicesView,
+                            AppRouter.categoryCatalogView,
                             extra: {
-                              'subCategoryId': item.id,
-                              'subCategoryArName': item.name.ar,
-                              'subCategoryEnName': item.name.en,
-                              'mainCategoryArName': widget.categoryArName,
-                              'mainCategoryEnName': widget.categoryEnName,
+                              'categoryId': item.id,
+                              'arName': item.name.ar,
+                              'enName': item.name.en,
+                              'mainArName': widget.categoryArName,
+                              'mainEnName': widget.categoryEnName,
                             },
                           );
                         },
