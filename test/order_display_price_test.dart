@@ -56,4 +56,38 @@ void main() {
     }, null);
     check({}, null);
   });
+
+  test(
+    'Customer card requests details only when its price is missing or pending',
+    () {
+      final summary = OrderHistoryItem.fromJson({
+        'id': 7,
+        'status': 'pending',
+        'price': 0,
+      });
+      expect(summary.needsPriceDetails, true);
+      expect(OrderHistoryItem.fromJson({'id': 7}).needsPriceDetails, true);
+      expect(
+        OrderHistoryItem.fromJson({'id': 7, 'price': 110}).needsPriceDetails,
+        false,
+      );
+      final details = OrderHistoryItem.fromJson({
+        'id': 7,
+        'price': 0,
+        'items': [
+          {
+            'type': 'service',
+            'item': {
+              'price': {'value': 110, 'label': '110.00 ج.م'},
+            },
+          },
+        ],
+      });
+      expect(details.price, 0);
+      expect(details.servicePrice, 110);
+      expect(details.serviceCurrency, 'ج.م');
+      expect(details.needsPriceDetails, false);
+      expect(OrderHistoryItem.fromJson({'id': 7}).servicePrice, null);
+    },
+  );
 }

@@ -4,6 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/functions/is_arabic.dart';
+import '../../../../core/services/service_locator.dart';
+import '../../data/repos/order_details_repo.dart';
 import '../../data/models/orders_history_model.dart';
 import '../views/order_invoice_view.dart';
 import 'orders_history_helpers.dart';
@@ -96,21 +98,7 @@ class OrderHistoryCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  order.priceAvailable
-                      ? '${order.price.toStringAsFixed(2)} ${order.currency}'
-                            .trim()
-                      : ordersText(
-                          context,
-                          'السعر غير متاح',
-                          'Price unavailable',
-                        ),
-                  style: TextStyle(
-                    fontSize: 17.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.badgeTextGreen,
-                  ),
-                ),
+                child: _OrderCardPrice(key: ObjectKey(order), order: order),
               ),
               TextButton(
                 onPressed: onDetails,
@@ -149,4 +137,82 @@ class OrderHistoryCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _OrderCardPrice extends StatefulWidget {
+  const _OrderCardPrice({required super.key, required this.order});
+  final OrderHistoryItem order;
+  @override
+  State<_OrderCardPrice> createState() => _OrderCardPriceState();
+}
+
+class _OrderCardPriceState extends State<_OrderCardPrice> {
+  Future<OrderHistoryItem?>? details;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.order.needsPriceDetails) details = fetchPrice(widget.order.id);
+  }
+
+  Future<OrderHistoryItem?> fetchPrice(int id) async {
+    final result = await getIt<OrderDetailsRepo>().getDetails(id);
+    return result.fold<OrderHistoryItem?>(
+      (_) => null,
+      (model) => model.order.id == id ? model.order : null,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<OrderHistoryItem?>(
+    future: details,
+    builder: (context, snapshot) {
+      final summary = widget.order;
+      final data = snapshot.data;
+      final order =
+          data != null && (data.servicePrice != null || data.priceAvailable)
+          ? data
+          : summary;
+      final quote = order.servicePrice;
+      final amount = quote ?? (order.priceAvailable ? order.price : null);
+      final total = summary.priceAvailable ? summary.price : order.price;
+      final currency = [
+        if (quote != null) order.serviceCurrency,
+        order.currency,
+        summary.currency,
+      ].firstWhere((s) => s.isNotEmpty, orElse: () => '');
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            quote != null
+                ? ordersText(context, 'سعر الخدمة', 'Service price')
+                : ordersText(context, 'السعر', 'Price'),
+            style: TextStyle(fontSize: 12.sp, color: AppColors.subtitleGrey),
+          ),
+          if (snapshot.connectionState == ConnectionState.waiting)
+            const LinearProgressIndicator()
+          else
+            Text(
+              amount == null
+                  ? ordersText(context, 'السعر غير متاح', 'Price unavailable')
+                  : '${amount.toStringAsFixed(2)} $currency'.trim(),
+              style: TextStyle(
+                fontSize: 17.sp,
+                fontWeight: FontWeight.bold,
+                color: AppColors.badgeTextGreen,
+              ),
+            ),
+          if (quote != null &&
+              total != quote &&
+              (total > 0 || summary.invoiceAvailable && summary.priceAvailable))
+            Text(
+              '${ordersText(context, 'الإجمالي', 'Total')} ${total.toStringAsFixed(2)} $currency'
+                  .trim(),
+              style: TextStyle(fontSize: 12.sp, color: AppColors.subtitleGrey),
+            ),
+        ],
+      );
+    },
+  );
 }
