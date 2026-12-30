@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../constants/end_points.dart';
 import 'api_consumer.dart';
@@ -9,15 +9,16 @@ class DioConsumer extends ApiConsumer {
 
   DioConsumer({required this.dio}) {
     dio.options.baseUrl = EndPoints.baserUrl;
-    dio.interceptors.add(
-      PrettyDioLogger(
-        filter: (options, args) =>
-        !RegExp(r'/(login|register|logout)$').hasMatch(options.path),
-        requestHeader: true,
-        requestBody: true,
-        responseHeader: true,
-      ),
-    );
+    if (kDebugMode) {
+      // Do not log credentials, customer locations, files or response bodies.
+      dio.interceptors.add(InterceptorsWrapper(
+        onError: (error, handler) {
+          debugPrint('API ${error.requestOptions.method} failed: '
+              '${error.response?.statusCode ?? error.type.name}');
+          handler.next(error);
+        },
+      ));
+    }
   }
 
   /// default headers if none passed
