@@ -3,6 +3,8 @@ import '../../../../core/constants/end_points.dart';
 class CatalogItem {
   final int id;
   final Map<String, dynamic> name, description;
+  final Map<String, dynamic> categoryName, mainCategoryName;
+  final double? originalPrice;
   final double price;
   final String priceLabel, currency, image;
   final List<String> alternateImages;
@@ -20,6 +22,9 @@ class CatalogItem {
     required this.image,
     required this.isProduct,
     this.stock,
+    this.categoryName = const {},
+    this.mainCategoryName = const {},
+    this.originalPrice,
     this.categoryImage,
     this.alternateImages = const [],
   });
@@ -29,12 +34,14 @@ class CatalogItem {
       (value[ar ? 'ar' : 'en'] ?? value[ar ? 'en' : 'ar'] ?? '').toString();
   String title(bool ar) => localized(name, ar);
   String details(bool ar) => localized(description, ar)
+      .replaceAll(RegExp(r'<br\s*/?>|</(?:p|li)>', caseSensitive: false), '\n')
       .replaceAll(RegExp(r'<[^>]*>'), ' ')
       .replaceAll('&nbsp;', ' ')
       .replaceAll('&amp;', '&')
       .replaceAll('&lt;', '<')
       .replaceAll('&gt;', '>')
-      .replaceAll(RegExp(r'\s+'), ' ')
+      .replaceAll(RegExp(r'[^\S\n]+'), ' ')
+      .replaceAll(RegExp(r'\n{3,}'), '\n\n')
       .trim();
 
   factory CatalogItem.fromJson(
@@ -70,6 +77,7 @@ class CatalogItem {
     addImage(json['gallery']);
     addImage(json['images']);
     final category = json['category'];
+    final main = category is Map ? category['maincategory'] : null;
     final itemCount = images.length;
     if (category is Map) addImage(category['image']);
     Map<String, dynamic> localized(dynamic value) => value is Map
@@ -77,6 +85,9 @@ class CatalogItem {
         : {'ar': value ?? '', 'en': value ?? ''};
     return CatalogItem(
       id: (json['id'] as num).toInt(),
+      categoryName: localized(category is Map ? category['name'] : null),
+      mainCategoryName: localized(main is Map ? main['name'] : null),
+      originalPrice: double.tryParse('${price['original_value']}'),
       name: localized(json['name']),
       description: localized(json['description']),
       price: double.tryParse('${price['value']}') ?? 0,

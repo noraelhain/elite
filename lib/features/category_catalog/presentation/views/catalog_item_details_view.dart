@@ -9,8 +9,10 @@ import '../../../../core/functions/is_arabic.dart';
 import '../../../../core/widgets/back_icon_button.dart';
 import '../../data/models/catalog_model.dart';
 import '../widgets/service_image_gallery.dart';
+import '../../../checkout/data/models/order_draft.dart';
+import '../../../checkout/presentation/views/order_details_view.dart';
 
-class CatalogItemDetailsView extends StatelessWidget {
+class CatalogItemDetailsView extends StatefulWidget {
   const CatalogItemDetailsView({
     super.key,
     required this.item,
@@ -20,11 +22,61 @@ class CatalogItemDetailsView extends StatelessWidget {
   final bool canAdd;
 
   @override
+  State<CatalogItemDetailsView> createState() => _CatalogItemDetailsState();
+}
+
+class _CatalogItemDetailsState extends State<CatalogItemDetailsView> {
+  CatalogItem get item => widget.item;
+  OrderDraft? draft;
+
+  void requestService() {
+    if (draft?.orderId != null) draft = null;
+    final order = draft ??= OrderDraft(
+      items: [item],
+      quantities: {item.key: 1},
+    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => OrderDetailsView(order: order)));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final ar = isArabic(context);
     String text(String arabic, String english) => ar ? arabic : english;
     final description = item.details(ar);
+    final category = item.localized(item.categoryName, ar);
+    final main = item.localized(item.mainCategoryName, ar);
     return Scaffold(
+      bottomNavigationBar: item.isProduct && !widget.canAdd
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primaryColor,
+                    minimumSize: const Size.fromHeight(50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: item.isProduct
+                      ? () => Navigator.pop(context, true)
+                      : requestService,
+                  icon: Icon(
+                    item.isProduct
+                        ? Icons.add_shopping_cart
+                        : Icons.calendar_month_outlined,
+                  ),
+                  label: Text(
+                    item.isProduct
+                        ? text('إضافة للسلة', 'Add to cart')
+                        : text('اطلب الخدمة', 'Request service'),
+                  ),
+                ),
+              ),
+            ),
       appBar: AppBar(
         leading: const BackIconButton(),
         backgroundColor: Colors.white,
@@ -70,11 +122,18 @@ class CatalogItemDetailsView extends StatelessWidget {
                     ),
                   ),
                   if (description.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      item.isProduct
+                          ? text('وصف المنتج', 'Product description')
+                          : text('وصف الخدمة', 'Service description'),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       description,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 14,
                         height: 1.4,
                         color: Color(0xFF6A6A6A),
                       ),
@@ -89,6 +148,25 @@ class CatalogItemDetailsView extends StatelessWidget {
                     ),
                     child: Column(
                       children: [
+                        if (main.isNotEmpty || category.isNotEmpty) ...[
+                          _InfoRow(
+                            Icons.category_outlined,
+                            text('القسم', 'Category'),
+                            [
+                              main,
+                              category,
+                            ].where((v) => v.isNotEmpty).join(' / '),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        if ((item.originalPrice ?? 0) > item.price) ...[
+                          _InfoRow(
+                            Icons.local_offer_outlined,
+                            text('السعر قبل الخصم', 'Original price'),
+                            '${item.originalPrice!.toStringAsFixed(2)} ${item.currency}',
+                          ),
+                          const SizedBox(height: 10),
+                        ],
                         _InfoRow(
                           Icons.sell_outlined,
                           text('السعر', 'Price'),
@@ -107,24 +185,6 @@ class CatalogItemDetailsView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (canAdd) ...[
-                    SizedBox(height: 16.h),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primaryColor,
-                        minimumSize: const Size(0, 48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      onPressed: () => Navigator.pop(context, true),
-                      child: Text(
-                        item.isProduct
-                            ? text('إضافة للسلة', 'Add to cart')
-                            : text('اختيار الخدمة', 'Select service'),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -164,7 +224,7 @@ class _InfoRow extends StatelessWidget {
             Text(
               value,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: 14,
                 color: Color(0xFF333333),
                 fontWeight: FontWeight.w600,
               ),
