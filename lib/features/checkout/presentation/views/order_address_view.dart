@@ -92,8 +92,8 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
       title: checkoutText(context, 'تفاصيل الطلب', 'Order details'),
       action: checkoutText(
         context,
-        'التالي: الموعد والدفع',
-        'Next: schedule and payment',
+        'التالي: الموعد وتأكيد الطلب',
+        'Next: schedule and confirm',
       ),
       onAction: () async {
         order.description = description.text.trim();
@@ -102,9 +102,10 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
           if (!mounted || order.address == null) return;
         }
         if (!context.mounted) return;
-        Navigator.of(context).push(
+        await Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => OrderScheduleView(order: order)),
         );
+        if (context.mounted && order.orderId != null) Navigator.pop(context);
       },
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/services/service_locator.dart';
-import '../../../../core/functions/is_arabic.dart';
 import '../manager/service/service_request_cubit.dart';
 import '../manager/service/service_request_state.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../data/models/order_draft.dart';
 import '../widgets/checkout_widgets.dart';
 import '../widgets/schedule_selector.dart';
-import 'order_invoice_view.dart';
+import '../../../orders/presentation/views/order_history_details_view.dart';
 
 class OrderScheduleView extends StatefulWidget {
   final OrderDraft order;
@@ -31,9 +30,14 @@ class _OrderScheduleViewState extends State<OrderScheduleView> {
     super.dispose();
   }
 
-  void openInvoicePreview() => Navigator.of(context).push(
-    MaterialPageRoute(builder: (_) => OrderInvoiceView(order: widget.order)),
-  );
+  Future<void> openOrder(int orderId) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => OrderHistoryDetailsView(orderId: orderId)),
+    );
+    if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.of(context).pop();
+    }
+  }
 
   @override
   Widget build(
@@ -42,14 +46,13 @@ class _OrderScheduleViewState extends State<OrderScheduleView> {
     bloc: requestCubit,
     listener: (context, state) {
       if (state is ServiceRequestSuccess) {
+        final id = state.model.orderId;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${state.model.localizedMessage(isArabic(context))} #${state.model.orderId}',
-            ),
-          ),
+          SnackBar(content: Text(checkoutText(
+            context, 'تم استلام طلبك رقم #$id', 'Order #$id received',
+          ))),
         );
-        openInvoicePreview();
+        openOrder(id);
       } else if (state is ServiceRequestFailure) {
         ScaffoldMessenger.of(
           context,
@@ -77,9 +80,9 @@ class _OrderScheduleViewState extends State<OrderScheduleView> {
         state is ServiceRequestLoading || widget.order.appointment == null
             ? null
             : () {
-          if (widget.order.orderId != null ||
-              !widget.order.items.any((item) => !item.isProduct)) {
-            openInvoicePreview();
+          final id = widget.order.orderId;
+          if (id != null) {
+            openOrder(id);
           } else {
             requestCubit.submit(widget.order);
           }

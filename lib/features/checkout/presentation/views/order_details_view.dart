@@ -78,8 +78,8 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
       title: checkoutText(context, 'تفاصيل الطلب', 'Order details'),
       action: checkoutText(
         context,
-        productOrder ? 'التالي: تأكيد طلب المنتجات' : 'التالي: الموعد والدفع',
-        productOrder ? 'Next: confirm products' : 'Next: schedule and payment',
+        productOrder ? 'التالي: تأكيد طلب المنتجات' : 'التالي: الموعد وتأكيد الطلب',
+        productOrder ? 'Next: confirm products' : 'Next: schedule and confirm',
       ),
       onAction: () async {
         order.description = description.text.trim();
@@ -95,7 +95,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
                 : OrderScheduleView(order: order),
           ),
         );
-        if (mounted && context.mounted && productOrder && order.orderId != null) {
+        if (mounted && context.mounted && order.orderId != null) {
           Navigator.pop(context, true);
         }
       },
